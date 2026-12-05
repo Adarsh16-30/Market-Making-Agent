@@ -1,0 +1,44 @@
+# Benchmark: every strategy runs on the same out-of-sample seeds, and every seed
+# perturbs its market so nothing can be tuned to one parameter set.
+
+[run]
+seeds = 12
+seed_start = 1000
+ticks = 10000
+regimes = ["calm", "trending", "toxic", "jumpy", "switching"]
+
+[jitter]
+fields = ["sigma", "drift", "jump_rate", "jump_size", "noise", "informed"]
+low = 0.7
+high = 1.3
+
+[strategies.agent]
+kind = "market_maker"
+
+[strategies.baseline]
+kind = "baseline"
+
+# ablations: the agent with one defence switched off
+[strategies.no-inv-skew]
+kind = "market_maker"
+overrides = { gamma = 1e-6 }
+
+[strategies.no-skew]
+kind = "market_maker"
+overrides = { flow_skew = 0.0 }
+
+[strategies.no-guard]
+kind = "market_maker"
+overrides = { cooldown = 0 }
+
+[compare]
+reference = "agent"
+against = ["baseline", "no-inv-skew", "no-skew", "no-guard"]
+
+[[matches]]
+agent = "agent"
+rival = "baseline"
+
+[[matches]]
+agent = "agent"
+rival = "agent"

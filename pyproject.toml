@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mm"
+version = "1.0.0"
+description = "Adversarial market-making agent with a seeded market simulator and benchmark harness"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.3.5"]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2", "hypothesis==6.170.29"]
+dev = ["ruff==0.17.6", "mypy==2.4.1"]
+
+[project.scripts]
+mm = "mm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "unit: fast tests of a single module",
+    "edge: malformed input, extreme markets and error paths",
+    "invariant: properties that must hold on every tick",
+    "integration: end-to-end runs, performance claims and regression snapshot",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "mm.*"
+disallow_untyped_defs = true

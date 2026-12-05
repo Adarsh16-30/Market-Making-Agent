@@ -1,0 +1,14 @@
+# Default market-maker parameters. Every value is relative to measured volatility,
+# tick size or the agent's own limits; nothing here is tuned per market regime.
+
+[agent]
+gamma = 0.01          # risk aversion: how hard inventory pushes the reservation price
+kappa = 0.5           # spread calibration in the A-S half-spread ln(1 + gamma/kappa)/gamma
+tau = 20              # rolling risk horizon, ticks
+size = 5              # quoted size per side
+max_inv = 50          # hard inventory cap enforced by the risk limiter
+max_drawdown = 5000   # kill switch: drawdown from peak, in ticks
+alpha = 0.02          # EWMA weight for volatility and order-flow estimates
+flow_skew = 1.0       # how far quotes lean with one-sided flow, in units of sigma
+jump_k = 4.0          # a mid move beyond jump_k * sigma counts as a jump
+cooldown = 5          # ticks to stay out of the market after a jump
