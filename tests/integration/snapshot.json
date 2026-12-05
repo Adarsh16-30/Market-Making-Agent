@@ -1,0 +1,92 @@
+{
+ "calm/11": {
+  "solo_cash": 59412,
+  "solo_inv": -5,
+  "solo_fills": 2024,
+  "h2h_cash": 27811,
+  "h2h_inv": -2,
+  "rival_cash": -297525,
+  "rival_inv": 30
+ },
+ "calm/12": {
+  "solo_cash": -71029,
+  "solo_inv": 8,
+  "solo_fills": 2057,
+  "h2h_cash": -1919,
+  "h2h_inv": 1,
+  "rival_cash": 393667,
+  "rival_inv": -39
+ },
+ "trending/11": {
+  "solo_cash": 87973,
+  "solo_inv": -8,
+  "solo_fills": 2070,
+  "h2h_cash": 66920,
+  "h2h_inv": -6,
+  "rival_cash": 459221,
+  "rival_inv": -47
+ },
+ "trending/12": {
+  "solo_cash": -11136,
+  "solo_inv": 2,
+  "solo_fills": 2114,
+  "h2h_cash": 18046,
+  "h2h_inv": -1,
+  "rival_cash": 503935,
+  "rival_inv": -50
+ },
+ "toxic/11": {
+  "solo_cash": 98182,
+  "solo_inv": -9,
+  "solo_fills": 2553,
+  "h2h_cash": 87314,
+  "h2h_inv": -8,
+  "rival_cash": 499759,
+  "rival_inv": -50
+ },
+ "toxic/12": {
+  "solo_cash": -51892,
+  "solo_inv": 6,
+  "solo_fills": 2601,
+  "h2h_cash": -12469,
+  "h2h_inv": 2,
+  "rival_cash": -221063,
+  "rival_inv": 22
+ },
+ "jumpy/11": {
+  "solo_cash": -41672,
+  "solo_inv": 5,
+  "solo_fills": 1959,
+  "h2h_cash": 27331,
+  "h2h_inv": -2,
+  "rival_cash": 22523,
+  "rival_inv": -2
+ },
+ "jumpy/12": {
+  "solo_cash": 8445,
+  "solo_inv": 0,
+  "solo_fills": 1990,
+  "h2h_cash": 57817,
+  "h2h_inv": -5,
+  "rival_cash": 474182,
+  "rival_inv": -47
+ },
+ "switching/11": {
+  "solo_cash": 107884,
+  "solo_inv": -10,
+  "solo_fills": 2114,
+  "h2h_cash": -23543,
+  "h2h_inv": 3,
+  "rival_cash": -117438,
+  "rival_inv": 12
+ },
+ "switching/12": {
+  "solo_cash": 28328,
+  "solo_inv": -2,
+  "solo_fills": 2161,
+  "h2h_cash": 17048,
+  "h2h_inv": -1,
+  "rival_cash": -447386,
+  "rival_inv": 45
+ }
+}
