@@ -79,6 +79,38 @@ def test_unknown_strategy_override_rejected(tmp_path):
         load_bench_config(path)
 
 
+@pytest.mark.parametrize(
+    "line",
+    ['gamma = "0.01"', "tau = inf", "gamma = inf", "alpha = true", "kappa = nan", 'size = "5"'],
+)
+def test_wrong_type_or_non_finite_agent_value_rejected(tmp_path, line):
+    path = tmp_path / "agent.toml"
+    path.write_text(f"[agent]\n{line}\n")
+    with pytest.raises(ConfigError):
+        load_agent_config(path)
+
+
+BENCH_HEAD = '[run]\nseeds = 2\nticks = 200\nregimes = ["calm"]\n[compare]\nreference = "agent"\nagainst = []\n'
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '[jitter]\nhigh = "1.3"\n[strategies.agent]\nkind = "market_maker"\n',
+        '[jitter]\nhigh = inf\n[strategies.agent]\nkind = "market_maker"\n',
+        '[strategies.agent]\nkind = "market_maker"\n[[matches]]\nagent = "agent"\n',
+        '[strategies.agent]\nkind = "market_maker"\noverrides = 3\n',
+        '[strategies.agent]\nkind = "market_maker"\n[strategies.base]\nkind = "baseline"\noverrides = { half = inf }\n',
+        "strategies = 3\n",
+    ],
+)
+def test_malformed_bench_file_rejected(tmp_path, body):
+    path = tmp_path / "bench.toml"
+    path.write_text(BENCH_HEAD + body)
+    with pytest.raises(ConfigError):
+        load_bench_config(path)
+
+
 def test_missing_file_is_config_error(tmp_path):
     with pytest.raises(ConfigError):
         load_bench_config(tmp_path / "missing.toml")

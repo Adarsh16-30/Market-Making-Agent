@@ -6,51 +6,54 @@
 
 ## 1. Problem Definition
 
-A market maker earns the spread from uninformed traders but loses to informed traders and arbitrageurs picking off stale quotes, while rival makers compete for the same flow. The agent must stay profitable under toxic flow, never breach risk limits, and generalise to unseen markets.
+A market maker earns the spread from uninformed traders but loses to informed traders, to arbitrageurs picking off stale quotes, and to rivals competing for flow. The agent must profit under toxic flow, never breach risk limits, and generalise to unseen markets.
 
 ## 2. Solution Approach with Use Case
 
-1. Each tick the agent gets the mid, its inventory and cash, and last tick's net market flow, and returns a bid, an ask and sizes.
-2. It leans quotes with one-sided flow (informed pressure) and against its inventory.
-3. Bad input pulls quotes. A jump pauses quoting briefly. A drawdown breach switches it to flatten-only.
+1. Each tick the agent receives the mid, its inventory and cash, and last tick's net flow. It returns a bid, an ask and sizes.
+2. It leans with one-sided (informed) flow and against its inventory.
+3. Bad input pulls quotes, a jump pauses quoting, and a drawdown breach switches it to flatten-only.
 
 **Trade-offs:**
-- *Avellaneda–Stoikov over a learned policy.* Closed form, explainable, nothing to overfit. Adaptivity comes from online σ and flow estimates.
-- *Risk limiter separate from strategy.* The invariants hold whatever the strategy outputs.
-- *Removed markout-based spread widening after ablation.* With fair tie-splitting it lost PnL in every regime, even with 100% informed flow (−560 vs +2,111). Widening past the market forfeits flow, and the flow lean already prices the information.
+- *Avellaneda–Stoikov over a learned policy:* closed form, explainable, nothing to overfit.
+- *Risk layer separate from strategy:* invariants hold whatever the strategy outputs.
+- *Markout-based widening removed after ablation:* under fair tie-splitting it lost PnL everywhere, even with 100% informed flow (−560 vs +2,111).
 
 ## 3. User Interface Design
 
-No GUI. The agent is a plain class (`quote`, `on_fill`) that any exchange adapter can wrap.
+No GUI. The CLI is `python -m mm bench` (tables plus a JSON report) and `python -m mm simulate`. The agent is a `Protocol` (`quote`, `on_fill`) that any exchange adapter can wrap.
 
 ## 4. System Architecture & Technical Approach
 
+`src/mm/` is split into `market` (price process, regimes, traders), `exchange` (quote validation, ledger, matching), `agents` (estimators, risk, strategy) and `backtest` (runner, stats, report). Typed TOML configs are validated at load.
 - Reservation price: `r = m − qγσ²τ + β·I·σ`, where `I = EWMA(flow)/EWMA(|flow|)`.
-- Half-spread: `δ = max(1, ½γσ²τ + ln(1+γ/κ)/γ)`. Fills here are a step function (we fill only at or better than the market), so κ acts as a spread calibration rather than a fitted arrival-decay rate.
-- σ²: an EWMA of squared mid changes, clipped at `(4σ)²`. A move past that triggers the jump guard.
+- Half-spread: `max(1, ½γσ²τ + ln(1+γ/κ)/γ)`. Fills are a step function here, so κ calibrates the spread.
+- σ²: an EWMA of squared mid changes, clipped at `(4σ)²`. A move beyond that counts as a jump.
 
-**Simulator.** Fair value is diffusion plus drift plus Poisson jumps, with parameters that can vary per tick. Traders take the best price among up to two makers and the background market, with ties split at random. Accounting is in integer ticks from one seeded generator.
+The simulator has diffusion, drift and Poisson jumps with per-tick parameters. Orders route to the best price across two makers and the market, with random tie-splits. Accounting is in integer ticks from one seeded generator.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-Checked on every tick, for both makers when a rival is present:
-- `|inventory| ≤ Q_max`
+Checked every tick, for both makers:
+- |inventory| ≤ cap
 - quotes are integer, positive and uncrossed
-- cash and inventory equal an exact replay of the fill log
-- fills never exceed displayed size, and every fill is at the quoted price
+- cash and inventory replay the fill log exactly
+- fills never exceed displayed size and are at the quoted price
 - no order is filled twice
-- after the kill switch, |inventory| is non-increasing
-- the same seed gives an identical run
+- inventory never grows after the kill switch trips
+- each seed gives an identical run
 
-Tested on all regimes (including mid-run switching), zero vol, 200-tick jumps, 100% informed flow, one-sided flow, no flow, 10 random markets, and NaN/∞/non-positive input.
+420 tests in four tiers (unit, edge, invariant, integration) cover these, plus:
+- Hypothesis property tests over random markets and opponents
+- malformed rival quotes
+- NaN/∞ input
+- a bit-for-bit regression snapshot
+
+Removing the risk limiter or quote validation fails them.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-**Setup:**
-- 12 unseen seeds × 10k ticks per regime.
-- Each seed scales the market parameters by U(0.7, 1.3).
-- Differences are paired by seed, with 95% bootstrap CIs.
-- PnL is in ticks. Sharpe is per 100 ticks.
+**Setup:** 12 unseen seeds × 10k ticks per regime. Each seed scales the market parameters by U(0.7, 1.3). Differences are paired, with 95% bootstrap CIs. PnL is in ticks.
 
 | regime | agent PnL | baseline PnL | diff [95% CI] | agent / baseline max DD |
 |---|---|---|---|---|
@@ -60,22 +63,18 @@ Tested on all regimes (including mid-run switching), zero vol, 200-tick jumps, 1
 | jumpy | 26,673 | 25,333 | 1,340 [−2,804, 5,406] | 1,034 / 4,601 |
 | switching | 26,709 | 21,324 | 5,384 [3,873, 6,832] | 724 / 2,705 |
 
-- **Sharpe:** 2.2–6.3 for the agent vs 0.2–2.0 for the baseline.
-- **Head-to-head:** the agent beats the baseline on every seed and takes 71–80% of volume. Agent vs agent splits 50/50, a fairness check on the simulator.
-- **Ablations:**
-  - Inventory skew is worth +16,974 [15,682, 18,584] in toxic markets.
-  - The flow lean is worth +1,482 [1,331, 1,621] in toxic markets.
-  - The jump guard is statistically neutral, because quotes refresh every tick here.
-- **Latency:** `quote()` p50 7.2 µs, p99 9.7 µs, p99.9 31.7 µs.
-- **Throughput:** 50–75k ticks/s on one core; the 4.2M-tick benchmark takes 13 s on 16 cores.
+- **Sharpe (per 100 ticks):** 2.2–6.3 for the agent vs 0.2–2.0 for the baseline.
+- **Head-to-head:** the agent beats the baseline on every seed and takes 71–80% of volume. Agent vs agent splits 50/50.
+- **Ablations (toxic):** inventory skew +16,974 [15,682, 18,584], flow lean +1,482 [1,331, 1,621]; the jump guard is neutral.
+- **Speed (Docker, 4 CPUs):** `quote()` p50 ≈5 µs, p99 10–15 µs. A cold build, tests and the full benchmark take 94 s.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-- **Simplicity over raw speed:** the tick loop is pure Python.
-- **Inventory skew vs PnL:** γ trades a little calm-market PnL for 5–100× lower drawdown.
-- **Jump guard kept as cheap insurance:** real feeds lag and jumps cluster, which the simulator doesn't model.
-- **At 10× load:** the bottlenecks are per-trader RNG calls and Python matching. Vectorise arrivals, move matching to numba or Rust, and shard by instrument. Agent state is a few floats, so it scales horizontally.
-- **Not modelled:** queue position, latency, multi-level books, hedging.
+- **Pure-Python tick loop:** readable over fast.
+- **γ:** inventory skew cuts max drawdown 4.7–47× versus γ≈0, at little PnL cost.
+- **Jump guard:** insurance; real feeds lag and jumps cluster.
+- **At 10× load:** per-trader RNG and Python matching dominate. Vectorise arrivals, move matching to numba or Rust, and shard by instrument.
+- **Not modelled:** queue position, latency, multi-level books.
 
 ## 8. AI Assistance Audit Log
 

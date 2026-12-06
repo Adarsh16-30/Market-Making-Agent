@@ -19,6 +19,13 @@ def test_bad_arguments_exit_2_with_message(argv, word, capsys):
     assert word in capsys.readouterr().err
 
 
+def test_bad_processes_and_out_dir_rejected_before_running(tmp_path, capsys):
+    assert main(["bench", "--processes", "0"]) == 2
+    assert "processes" in capsys.readouterr().err
+    assert main(["bench", "--out", str(tmp_path)]) == 2
+    assert "directory" in capsys.readouterr().err
+
+
 def test_unknown_regime_rejected_by_parser():
     with pytest.raises(SystemExit) as exc:
         main(["simulate", "--regime", "crazy"])

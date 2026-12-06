@@ -17,6 +17,11 @@ log = logging.getLogger("mm")
 
 
 def _bench(args: argparse.Namespace) -> int:
+    # checked up front so a typo doesn't surface only after the whole benchmark has run
+    if args.processes is not None and args.processes < 1:
+        raise ConfigError("processes must be >= 1")
+    if args.out is not None and args.out.is_dir():
+        raise ConfigError(f"--out must be a file path, not a directory: {args.out}")
     bench = load_bench_config(args.config)
     overrides = {k: v for k, v in (("seeds", args.seeds), ("ticks", args.ticks)) if v is not None}
     bench = dataclasses.replace(bench, **overrides).validate()

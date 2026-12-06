@@ -20,6 +20,11 @@ def test_malformed_quote_rests_nothing(bad):
     assert REJECTED.bid_size == REJECTED.ask_size == 0
 
 
+@pytest.mark.parametrize("bad", [None, (9_999, 10_001, 5, 5), "quote"])
+def test_non_quote_object_rests_nothing(bad):
+    assert checked(bad) == REJECTED
+
+
 def test_valid_quote_passes_unchanged():
     q = Quote(np.int64(9_999), np.int64(10_001), 1, 0)
     assert checked(q) is q

@@ -1,6 +1,8 @@
 import dataclasses
 import math
 import tomllib
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, TypeVar
@@ -22,6 +24,11 @@ def _whole(x: Any) -> bool:
     return isinstance(x, int | np.integer) and not isinstance(x, bool)
 
 
+def _num(x: Any) -> bool:
+    """A finite real number; TOML booleans and quoted numbers don't count."""
+    return isinstance(x, int | float | np.integer | np.floating) and not isinstance(x, bool) and math.isfinite(x)
+
+
 @dataclass(frozen=True)
 class MarketConfig:
     start: float = 10_000  # fair value in ticks
@@ -41,9 +48,12 @@ class MarketConfig:
         _check(math.isfinite(self.start) and self.start > 0, "start must be a positive price")
         for name in PER_TICK:
             _check(np.all(np.asarray(getattr(self, name), dtype=float) >= 0), f"{name} must be >= 0")
-        _check(0 <= self.buy_prob <= 1, "buy_prob must be within [0, 1]")
+        _check(_num(self.buy_prob) and 0 <= self.buy_prob <= 1, "buy_prob must be within [0, 1]")
         _check(_whole(self.horizon) and self.horizon >= 1, "horizon must be a whole number of ticks >= 1")
-        _check(self.bg_half > 0, "bg_half must be > 0, otherwise the background quote can sit on fair value")
+        _check(
+            _num(self.bg_half) and self.bg_half > 0,
+            "bg_half must be > 0, otherwise the background quote can sit on fair value",
+        )
         _check(_whole(self.max_lot) and self.max_lot >= 1, "max_lot must be a whole number >= 1")
         return self
 
@@ -62,13 +72,16 @@ class AgentConfig:
     cooldown: int = 5
 
     def validate(self) -> "AgentConfig":
-        _check(self.gamma > 0 and self.kappa > 0 and self.tau > 0, "gamma, kappa and tau must be > 0")
+        for name in ("gamma", "kappa", "tau"):
+            _check(_num(getattr(self, name)) and getattr(self, name) > 0, f"{name} must be a finite number > 0")
         _check(_whole(self.size) and self.size >= 1, "size must be a whole number >= 1")
         _check(_whole(self.max_inv) and self.max_inv >= 1, "max_inv must be a whole number >= 1")
-        _check(self.max_drawdown > 0, "max_drawdown must be > 0")
-        _check(0 < self.alpha <= 1, "alpha must be within (0, 1]")
-        _check(math.isfinite(self.flow_skew), "flow_skew must be finite")
-        _check(self.jump_k > 0, "jump_k must be > 0")
+        # inf is allowed and means "no kill switch"
+        md = self.max_drawdown
+        _check((_num(md) or md == math.inf) and md > 0, "max_drawdown must be > 0")
+        _check(_num(self.alpha) and 0 < self.alpha <= 1, "alpha must be within (0, 1]")
+        _check(_num(self.flow_skew), "flow_skew must be a finite number")
+        _check(_num(self.jump_k) and self.jump_k > 0, "jump_k must be a finite number > 0")
         _check(_whole(self.cooldown) and self.cooldown >= 0, "cooldown must be a whole number >= 0")
         return self
 
@@ -80,7 +93,7 @@ class BaselineConfig:
     max_inv: int = 50
 
     def validate(self) -> "BaselineConfig":
-        _check(self.half > 0, "half must be > 0")
+        _check(_num(self.half) and self.half > 0, "half must be a finite number > 0")
         _check(_whole(self.size) and self.size >= 1, "size must be a whole number >= 1")
         _check(_whole(self.max_inv) and self.max_inv >= 1, "max_inv must be a whole number >= 1")
         return self
@@ -119,7 +132,10 @@ class BenchConfig:
             _check(name in REGIMES, f"unknown regime '{name}'")
         for name in self.jitter_fields:
             _check(name in PER_TICK, f"'{name}' cannot be jittered")
-        _check(0 < self.jitter_low <= self.jitter_high, "jitter range must satisfy 0 < low <= high")
+        _check(
+            _num(self.jitter_low) and _num(self.jitter_high) and 0 < self.jitter_low <= self.jitter_high,
+            "jitter range must be finite numbers with 0 < low <= high",
+        )
         for name, spec in self.strategies.items():
             _check(spec.kind in KINDS, f"strategy '{name}' has unknown kind '{spec.kind}'")
             known = {f.name for f in dataclasses.fields(spec.defaults())}
@@ -155,14 +171,31 @@ def _build(cls: type[T], values: dict[str, Any], section: str) -> T:
     return cls(**values).validate()
 
 
+@contextmanager
+def _malformed(path: str | Path) -> Iterator[None]:
+    """A table where a value was expected, a missing key, and so on: report it as a config problem."""
+    try:
+        yield
+    except ConfigError:
+        raise
+    except (TypeError, KeyError, AttributeError, ValueError) as e:
+        raise ConfigError(f"{path}: malformed config ({type(e).__name__}: {e})") from None
+
+
 def load_agent_config(path: str | Path) -> AgentConfig:
     data = _read(path)
-    _only(data, {"agent"}, "top level")
-    return _build(AgentConfig, data.get("agent", {}), "agent")
+    with _malformed(path):
+        _only(data, {"agent"}, "top level")
+        return _build(AgentConfig, data.get("agent", {}), "agent")
 
 
 def load_bench_config(path: str | Path) -> BenchConfig:
     data = _read(path)
+    with _malformed(path):
+        return _bench_from(data)
+
+
+def _bench_from(data: dict[str, Any]) -> BenchConfig:
     _only(data, {"run", "jitter", "strategies", "compare", "matches"}, "top level")
     run, jitter, compare = data.get("run", {}), data.get("jitter", {}), data.get("compare", {})
     _only(run, {"seeds", "seed_start", "ticks", "regimes"}, "run")
@@ -176,6 +209,7 @@ def load_bench_config(path: str | Path) -> BenchConfig:
     matches = []
     for table in data.get("matches", []):
         _only(table, {"agent", "rival"}, "matches")
+        _check({"agent", "rival"} <= set(table), "each [[matches]] entry needs both agent and rival")
         matches.append((table["agent"], table["rival"]))
 
     default = BenchConfig()
