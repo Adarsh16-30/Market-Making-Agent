@@ -57,30 +57,78 @@ configs/
   benchmark.toml         seeds, ticks, regimes, jitter, strategies, ablations, matches
 ```
 
-Dependencies point one way: `market` → `exchange` → `agents` → `backtest` → `cli`. The agent only sees `State` and returns `Quote`, so it can be wrapped for any external exchange.
+### How it works
+
+```mermaid
+flowchart TB
+    CLI["cli.py<br/>python -m mm bench | simulate"] --> CONF
+    TOML[("configs/*.toml")] --> CONF["config.py<br/>typed configs, validated on load"]
+    CONF --> RUN["backtest/runner.py<br/>job grid: regimes × strategies × seeds"]
+    RUN -->|"one job per worker"| POOL[["process pool"]]
+    POOL --> PERT["perturb market parameters per seed"]
+
+    subgraph RUNSIM["one simulated run"]
+        MKT["market/<br/>fair value path, regimes, traders"] --> SIM["exchange/simulator.py<br/>tick loop"]
+        SIM -->|"State"| AGENT["agents/market_maker.py<br/>estimators → quote → risk limiter"]
+        SIM -->|"State"| RIVAL["rival agent<br/>(optional)"]
+        AGENT -->|"Quote"| VAL["exchange/validation.py<br/>malformed quotes rest nothing"]
+        RIVAL -->|"Quote"| VAL
+        VAL --> SIM
+        SIM -->|"fills"| BOOK["exchange/book.py<br/>integer ledger per maker"]
+    end
+
+    PERT --> MKT
+    BOOK --> MET["backtest/metrics.py<br/>PnL, Sharpe, drawdown, markout"]
+    MET --> STATS["backtest/stats.py<br/>paired bootstrap CIs"]
+    STATS --> REP["backtest/report.py"]
+    REP --> TABLES["console tables"]
+    REP --> JSON[("results/benchmark.json")]
+```
+
+`market` and `agents` don't know about each other. The `exchange` connects them through two small values: it passes a `State` in and gets a `Quote` back. `backtest` and `cli` sit on top. Because the agent only sees `State` and returns `Quote`, it can be wrapped for any external exchange.
 
 ### One tick
 
-```
-fair value v[t] ─► background quote (rest of the market) ─► mid ─┐
-                                                                  ▼
-       agent.quote(State)   [rival.quote(State)]   ◄── mid, own inventory and cash, last tick's net flow
-                                                                  │
-            exchange.validation: malformed quotes rest no size    │
-fair value moves to v[t+1]                                        │
-                                                                  ▼
-traders arrive in random order and take the best price among the makers and the
-background; equal prices are split at random, so nobody gets free priority
-  noise     random side
-  informed  knows v[t+1+h]; trades only a price that is wrong
-  arb       hits any maker quote that is now through fair value
-                                                                  │
-fills ─► Book.apply_fill ─► on_fill ─► equity marked at fair value
+```mermaid
+sequenceDiagram
+    participant S as exchange/simulator
+    participant A as agent
+    participant R as rival (optional)
+    participant T as traders
+    participant B as book
+
+    S->>A: State: mid, inventory, cash, last tick's net flow
+    S->>R: State
+    A-->>S: Quote
+    R-->>S: Quote
+    Note over S: validation: malformed quotes rest no size
+    Note over S: fair value moves from v[t] to v[t+1]
+    loop every arriving trader, in random order
+        T->>S: noise: random side / informed: knows v[t+1+h] / arb: hits stale quotes
+        Note over S: best price across makers and background,<br/>equal prices split at random
+        S->>B: apply_fill: integer cash and inventory
+        S->>A: on_fill
+    end
+    S->>B: close_tick: quote, inventory, equity at fair value
 ```
 
 Every run is a pure function of its seed. The `switching` regime cycles calm → toxic → jumpy → trending every 1,000 ticks. Its toxic phase keeps the base 10-tick look-ahead, so it is milder than the standalone toxic regime.
 
 ## The agent
+
+```mermaid
+flowchart LR
+    IN["State"] --> SANE{"input sane?"}
+    SANE -->|no| PULL["pull both quotes"]
+    SANE -->|yes| EST["update volatility<br/>and flow estimators"]
+    EST --> KILL{"drawdown<br/>over limit?"}
+    KILL -->|yes| FLAT["flatten-only quote"]
+    KILL -->|no| JUMP{"jump or<br/>cooling down?"}
+    JUMP -->|yes| PULL
+    JUMP -->|no| AS["reservation price + flow lean<br/>A-S half-spread"]
+    AS --> LIM["risk limiter<br/>cap sizes, uncross"]
+    LIM --> OUT["Quote"]
+```
 
 1. **Input guard:** a non-finite or non-positive mid, or a non-finite flow, pulls both quotes and leaves the estimators untouched.
 2. **Reservation price** (Avellaneda–Stoikov) plus a flow lean: `r = mid − q·γ·σ²·τ + β·I·σ`. `I` is net aggressor flow over total flow, both as EWMAs. Informed traders show up as one-sided flow, so leaning with it is the main defence against them.
