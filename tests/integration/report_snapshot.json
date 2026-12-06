@@ -1,0 +1,430 @@
+{
+ "comparisons": {
+  "baseline": {
+   "calm": {
+    "ci_high": 828.3467522611245,
+    "ci_low": 229.6386704540928,
+    "mean_diff": 528.9927113576086,
+    "win_rate": 1.0
+   },
+   "jumpy": {
+    "ci_high": 2051.107860762808,
+    "ci_low": -990.464884540801,
+    "mean_diff": 530.3214881110034,
+    "win_rate": 0.5
+   },
+   "switching": {
+    "ci_high": 822.0769508003141,
+    "ci_low": 232.49200378987007,
+    "mean_diff": 527.2844772950921,
+    "win_rate": 1.0
+   },
+   "toxic": {
+    "ci_high": 3281.9768675373343,
+    "ci_low": 2955.382241685409,
+    "mean_diff": 3118.6795546113717,
+    "win_rate": 1.0
+   },
+   "trending": {
+    "ci_high": 2952.0043459316876,
+    "ci_low": 2049.9769411043944,
+    "mean_diff": 2500.990643518041,
+    "win_rate": 1.0
+   }
+  },
+  "no-guard": {
+   "calm": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "mean_diff": 0.0,
+    "win_rate": 0.0
+   },
+   "jumpy": {
+    "ci_high": 69.02488909112435,
+    "ci_low": -308.6647164576789,
+    "mean_diff": -119.81991368327726,
+    "win_rate": 0.5
+   },
+   "switching": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "mean_diff": 0.0,
+    "win_rate": 0.0
+   },
+   "toxic": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "mean_diff": 0.0,
+    "win_rate": 0.0
+   },
+   "trending": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "mean_diff": 0.0,
+    "win_rate": 0.0
+   }
+  },
+  "no-inv-skew": {
+   "calm": {
+    "ci_high": -459.8336301508607,
+    "ci_low": -588.1203298220644,
+    "mean_diff": -523.9769799864625,
+    "win_rate": 0.0
+   },
+   "jumpy": {
+    "ci_high": -49.14381435041287,
+    "ci_low": -558.8382209077026,
+    "mean_diff": -303.99101762905775,
+    "win_rate": 0.0
+   },
+   "switching": {
+    "ci_high": -463.79350475769024,
+    "ci_low": -591.6000046217814,
+    "mean_diff": -527.6967546897358,
+    "win_rate": 0.0
+   },
+   "toxic": {
+    "ci_high": 2789.0880350337247,
+    "ci_low": 2770.6441278390703,
+    "mean_diff": 2779.8660814363975,
+    "win_rate": 1.0
+   },
+   "trending": {
+    "ci_high": 373.9069176686735,
+    "ci_low": -580.498696220493,
+    "mean_diff": -103.29588927590976,
+    "win_rate": 0.5
+   }
+  },
+  "no-skew": {
+   "calm": {
+    "ci_high": 13.777579899418924,
+    "ci_low": -136.9424065964413,
+    "mean_diff": -61.58241334851118,
+    "win_rate": 0.5
+   },
+   "jumpy": {
+    "ci_high": 331.0497781822487,
+    "ci_low": -318.0359535876014,
+    "mean_diff": 6.506912297323652,
+    "win_rate": 0.5
+   },
+   "switching": {
+    "ci_high": 11.13766349486832,
+    "ci_low": -137.0120000924362,
+    "mean_diff": -62.937168298783945,
+    "win_rate": 0.5
+   },
+   "toxic": {
+    "ci_high": 380.0,
+    "ci_low": 242.86654793965863,
+    "mean_diff": 311.4332739698293,
+    "win_rate": 1.0
+   },
+   "trending": {
+    "ci_high": -58.500434593166574,
+    "ci_low": -94.52092235582313,
+    "mean_diff": -76.51067847449485,
+    "win_rate": 0.0
+   }
+  }
+ },
+ "head_to_head": {
+  "agent vs agent": {
+   "calm": {
+    "agent": "agent",
+    "agent_pnl": 2266.823594344831,
+    "agent_volume_share": 0.5166142007694998,
+    "rival": "agent",
+    "rival_pnl": 2129.787791361624,
+    "win_rate": 0.5
+   },
+   "jumpy": {
+    "agent": "agent",
+    "agent_pnl": 1738.7160399043223,
+    "agent_volume_share": 0.5123343151693667,
+    "rival": "agent",
+    "rival_pnl": 1444.0428658849269,
+    "win_rate": 1.0
+   },
+   "switching": {
+    "agent": "agent",
+    "agent_pnl": 2268.668375958332,
+    "agent_volume_share": 0.5165180912427897,
+    "rival": "agent",
+    "rival_pnl": 2129.33639580048,
+    "win_rate": 0.5
+   },
+   "toxic": {
+    "agent": "agent",
+    "agent_pnl": 1579.1938431077724,
+    "agent_volume_share": 0.4961179102513489,
+    "rival": "agent",
+    "rival_pnl": 1513.3684196922477,
+    "win_rate": 0.5
+   },
+   "trending": {
+    "agent": "agent",
+    "agent_pnl": 2089.3283592925673,
+    "agent_volume_share": 0.5055832331214568,
+    "rival": "agent",
+    "rival_pnl": 1997.4777738646699,
+    "win_rate": 0.5
+   }
+  },
+  "agent vs baseline": {
+   "calm": {
+    "agent": "agent",
+    "agent_pnl": 3065.5682251294793,
+    "agent_volume_share": 0.764055835595192,
+    "rival": "baseline",
+    "rival_pnl": 882.3826619491301,
+    "win_rate": 1.0
+   },
+   "jumpy": {
+    "agent": "agent",
+    "agent_pnl": 2387.345492798944,
+    "agent_volume_share": 0.7215066354410616,
+    "rival": "baseline",
+    "rival_pnl": -181.8223433508483,
+    "win_rate": 1.0
+   },
+   "switching": {
+    "agent": "agent",
+    "agent_pnl": 3064.621603875993,
+    "agent_volume_share": 0.7642039945704867,
+    "rival": "baseline",
+    "rival_pnl": 877.1888697678805,
+    "win_rate": 1.0
+   },
+   "toxic": {
+    "agent": "agent",
+    "agent_pnl": 2364.24589663232,
+    "agent_volume_share": 0.695791934541204,
+    "rival": "baseline",
+    "rival_pnl": -2353.623757581612,
+    "win_rate": 1.0
+   },
+   "trending": {
+    "agent": "agent",
+    "agent_pnl": 3097.848847055222,
+    "agent_volume_share": 0.7837684449489217,
+    "rival": "baseline",
+    "rival_pnl": -2382.146576987696,
+    "win_rate": 1.0
+   }
+  }
+ },
+ "regimes": {
+  "calm": {
+   "agent": {
+    "markout": 1.5006137909985904,
+    "max_drawdown": 79.95604391554662,
+    "max_inv": 16,
+    "mean_pnl": 3229.6042037688567,
+    "p5_pnl": 3212.8604203768855,
+    "sharpe": 5.925442286194592
+   },
+   "baseline": {
+    "markout": 2.0215118787883455,
+    "max_drawdown": 527.4780735009117,
+    "max_inv": 50,
+    "mean_pnl": 2700.611492411248,
+    "p5_pnl": 2447.9366389900547,
+    "sharpe": 1.453268301221409
+   },
+   "no-guard": {
+    "markout": 1.5006137909985904,
+    "max_drawdown": 79.95604391554662,
+    "max_inv": 16,
+    "mean_pnl": 3229.6042037688567,
+    "p5_pnl": 3212.8604203768855,
+    "sharpe": 5.925442286194592
+   },
+   "no-inv-skew": {
+    "markout": 1.5720784059853201,
+    "max_drawdown": 371.8093557598768,
+    "max_inv": 50,
+    "mean_pnl": 3753.581183755319,
+    "p5_pnl": 3712.5959522952485,
+    "sharpe": 2.4092803721559837
+   },
+   "no-skew": {
+    "markout": 1.480343357480156,
+    "max_drawdown": 80.45351018417568,
+    "max_inv": 16,
+    "mean_pnl": 3291.186617117368,
+    "p5_pnl": 3240.106406586202,
+    "sharpe": 4.798847657096898
+   }
+  },
+  "jumpy": {
+   "agent": {
+    "markout": 1.3346857615360292,
+    "max_drawdown": 294.05771789663777,
+    "max_inv": 17,
+    "mean_pnl": 2864.0803647369175,
+    "p5_pnl": 2627.4750931821554,
+    "sharpe": 2.344231722362254
+   },
+   "baseline": {
+    "markout": 1.7717203789164149,
+    "max_drawdown": 1565.1682831393555,
+    "max_inv": 50,
+    "mean_pnl": 2333.758876625914,
+    "p5_pnl": 728.4458696845279,
+    "sharpe": 0.6191364319698743
+   },
+   "no-guard": {
+    "markout": 1.471138972753427,
+    "max_drawdown": 292.61816374112095,
+    "max_inv": 16,
+    "mean_pnl": 2983.900278420195,
+    "p5_pnl": 2917.255329362394,
+    "sharpe": 3.829386207746019
+   },
+   "no-inv-skew": {
+    "markout": 1.540745134186708,
+    "max_drawdown": 1240.9475042976555,
+    "max_inv": 50,
+    "mean_pnl": 3168.0713823659753,
+    "p5_pnl": 2702.1036278604324,
+    "sharpe": 1.2316488852867433
+   },
+   "no-skew": {
+    "markout": 1.4209110322090543,
+    "max_drawdown": 336.6046551324034,
+    "max_inv": 16,
+    "mean_pnl": 2857.573452439594,
+    "p5_pnl": 2802.0901446979237,
+    "sharpe": 3.481183474569762
+   }
+  },
+  "switching": {
+   "agent": {
+    "markout": 1.5006824754504255,
+    "max_drawdown": 79.95604391554662,
+    "max_inv": 16,
+    "mean_pnl": 3230.0991880947113,
+    "p5_pnl": 3212.909918809471,
+    "sharpe": 5.9250918771901855
+   },
+   "baseline": {
+    "markout": 2.019334496028393,
+    "max_drawdown": 527.4780735009117,
+    "max_inv": 50,
+    "mean_pnl": 2702.814710799619,
+    "p5_pnl": 2454.6907539301596,
+    "sharpe": 1.4521541741175001
+   },
+   "no-guard": {
+    "markout": 1.5006824754504255,
+    "max_drawdown": 79.95604391554662,
+    "max_inv": 16,
+    "mean_pnl": 3230.0991880947113,
+    "p5_pnl": 3212.909918809471,
+    "sharpe": 5.9250918771901855
+   },
+   "no-inv-skew": {
+    "markout": 1.5700383792286041,
+    "max_drawdown": 371.8093557598768,
+    "max_inv": 50,
+    "mean_pnl": 3757.795942784447,
+    "p5_pnl": 3717.4722871308463,
+    "sharpe": 2.4148216910494997
+   },
+   "no-skew": {
+    "markout": 1.4794934308425574,
+    "max_drawdown": 80.45351018417568,
+    "max_inv": 16,
+    "mean_pnl": 3293.036356393495,
+    "p5_pnl": 3243.5582770644482,
+    "sharpe": 4.801379408646687
+   }
+  },
+  "toxic": {
+   "agent": {
+    "markout": 0.965362747600986,
+    "max_drawdown": 42.64083590003429,
+    "max_inv": 16,
+    "mean_pnl": 2656.1441278390703,
+    "p5_pnl": 2516.514412783907,
+    "sharpe": 5.237447732784251
+   },
+   "baseline": {
+    "markout": -0.06366721222888766,
+    "max_drawdown": 1325.574233604886,
+    "max_inv": 50,
+    "mean_pnl": -462.53542677230143,
+    "p5_pnl": -469.8732933505045,
+    "sharpe": -0.17993207421977458
+   },
+   "no-guard": {
+    "markout": 0.965362747600986,
+    "max_drawdown": 42.64083590003429,
+    "max_inv": 16,
+    "mean_pnl": 2656.1441278390703,
+    "p5_pnl": 2516.514412783907,
+    "sharpe": 5.237447732784251
+   },
+   "no-inv-skew": {
+    "markout": -0.007108518775552394,
+    "max_drawdown": 1244.699751064938,
+    "max_inv": 50,
+    "mean_pnl": -123.72195359732723,
+    "p5_pnl": -271.65142689008496,
+    "sharpe": -0.05196696323227447
+   },
+   "no-skew": {
+    "markout": 0.8814278904263217,
+    "max_drawdown": 52.72540160164499,
+    "max_inv": 16,
+    "mean_pnl": 2344.710853869241,
+    "p5_pnl": 2143.3710853869243,
+    "sharpe": 4.775806429261445
+   }
+  },
+  "trending": {
+   "agent": {
+    "markout": 1.4999761166016694,
+    "max_drawdown": 38.48620399463107,
+    "max_inv": 17,
+    "mean_pnl": 3301.3689002247074,
+    "p5_pnl": 3297.20247496235,
+    "sharpe": 9.128622841590476
+   },
+   "baseline": {
+    "markout": 1.962232954074229,
+    "max_drawdown": 1044.9645582017256,
+    "max_inv": 50,
+    "mean_pnl": 800.3782567066664,
+    "p5_pnl": 398.6323497967416,
+    "sharpe": 0.309430287145797
+   },
+   "no-guard": {
+    "markout": 1.4999761166016694,
+    "max_drawdown": 38.48620399463107,
+    "max_inv": 17,
+    "mean_pnl": 3301.3689002247074,
+    "p5_pnl": 3297.20247496235,
+    "sharpe": 9.128622841590476
+   },
+   "no-inv-skew": {
+    "markout": 1.5892457303820522,
+    "max_drawdown": 765.4776579092431,
+    "max_inv": 50,
+    "mean_pnl": 3404.664789500617,
+    "p5_pnl": 2971.015837988135,
+    "sharpe": 1.3201886775342657
+   },
+   "no-skew": {
+    "markout": 1.4889159710755404,
+    "max_drawdown": 41.554892826097785,
+    "max_inv": 19,
+    "mean_pnl": 3377.8795786992023,
+    "p5_pnl": 3365.836784468364,
+    "sharpe": 5.88806317233203
+   }
+  }
+ }
+}

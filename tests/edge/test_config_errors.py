@@ -50,6 +50,7 @@ def test_bad_baseline_rejected():
         {"seeds": 1},
         {"ticks": 50},
         {"regimes": ("crazy",)},
+        {"regimes": ()},
         {"compare": ("ghost",)},
         {"matches": (("agent", "ghost"),)},
         {"reference": "ghost"},

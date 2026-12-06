@@ -43,7 +43,7 @@ Checked every tick, for both makers:
 - inventory never grows after the kill switch trips
 - each seed gives an identical run
 
-420 tests in four tiers (unit, edge, invariant, integration) cover these, plus:
+423 tests in four tiers (unit, edge, invariant, integration) cover these, plus:
 - Hypothesis property tests over random markets and opponents
 - malformed rival quotes
 - NaN/∞ input

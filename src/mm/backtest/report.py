@@ -93,7 +93,8 @@ def _table(head: str, rows: list[str]) -> list[str]:
 def render(report: dict[str, Any]) -> str:
     cfg = report["config"]
     reference = cfg["reference"]
-    shown = [reference] + [s for s, spec in cfg["strategies"].items() if spec["kind"] == "baseline"]
+    baselines = [s for s, spec in cfg["strategies"].items() if spec["kind"] == "baseline"]
+    shown = list(dict.fromkeys([reference, *baselines]))
     lines = [
         f"{cfg['seeds']} out-of-sample seeds x {cfg['ticks']:,} ticks per run, PnL in ticks, Sharpe per 100 ticks",
         "",

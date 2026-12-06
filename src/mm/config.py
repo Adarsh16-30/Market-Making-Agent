@@ -128,6 +128,7 @@ class BenchConfig:
         _check(_whole(self.seeds) and self.seeds >= 2, "seeds must be >= 2 to compare strategies")
         _check(_whole(self.ticks) and self.ticks >= 100, "ticks must be >= 100 (Sharpe uses 100-tick blocks)")
         _check(_whole(self.seed_start) and self.seed_start >= 0, "seed_start must be >= 0")
+        _check(self.regimes, "regimes must list at least one regime")
         for name in self.regimes:
             _check(name in REGIMES, f"unknown regime '{name}'")
         for name in self.jitter_fields:
