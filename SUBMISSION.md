@@ -2,7 +2,8 @@
 **Candidate Name:** Adarsh Tripathi
 **Institution & Roll Identifier:** Vellore Institute of Technology & 23BCE0981
 **GitHub Repository Link:** https://github.com/Adarsh16-30/Market-Making-Agent
-**Target Commit Hash:** 
+**Target Commit Hash:** 4aeb353
+
 
 ## 1. Problem Definition
 
