@@ -39,7 +39,12 @@ def build_report(results: dict[Key, list[JobResult]], bench: BenchConfig, elapse
         for r in bench.regimes:
             d = _metric(results[r, bench.reference, None], "pnl") - _metric(results[r, s, None], "pnl")
             lo, hi = bootstrap_ci(d)
-            comparisons[s][r] = {"mean_diff": float(d.mean()), "ci_low": lo, "ci_high": hi, "win_rate": float((d > 0).mean())}
+            comparisons[s][r] = {
+                "mean_diff": float(d.mean()),
+                "ci_low": lo,
+                "ci_high": hi,
+                "win_rate": float((d > 0).mean()),
+            }
 
     head_to_head: dict[str, Any] = {}
     for a, b in bench.matches:
@@ -89,7 +94,10 @@ def render(report: dict[str, Any]) -> str:
     cfg = report["config"]
     reference = cfg["reference"]
     shown = [reference] + [s for s, spec in cfg["strategies"].items() if spec["kind"] == "baseline"]
-    lines = [f"{cfg['seeds']} out-of-sample seeds x {cfg['ticks']:,} ticks per run, PnL in ticks, Sharpe per 100 ticks", ""]
+    lines = [
+        f"{cfg['seeds']} out-of-sample seeds x {cfg['ticks']:,} ticks per run, PnL in ticks, Sharpe per 100 ticks",
+        "",
+    ]
 
     rows = []
     for r, by_strategy in report["regimes"].items():
@@ -99,7 +107,10 @@ def render(report: dict[str, Any]) -> str:
                 f"{r:<11}{s:<10}{m['mean_pnl']:>10.0f}{m['p5_pnl']:>10.0f}{m['sharpe']:>8.2f}"
                 f"{m['max_drawdown']:>9.0f}{m['markout']:>9.2f}{m['max_inv']:>9.0f}"
             )
-    head = f"{'regime':<11}{'strategy':<10}{'mean PnL':>10}{'p5 PnL':>10}{'Sharpe':>8}{'max DD':>9}{'markout':>9}{'max|inv|':>9}"
+    head = (
+        f"{'regime':<11}{'strategy':<10}{'mean PnL':>10}{'p5 PnL':>10}"
+        f"{'Sharpe':>8}{'max DD':>9}{'markout':>9}{'max|inv|':>9}"
+    )
     lines += _table(head, rows)
 
     rows = []

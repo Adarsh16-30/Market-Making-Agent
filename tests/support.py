@@ -1,7 +1,7 @@
 """Markets, a cached runner and the per-book invariant checks shared by the test tiers."""
 
 from collections import defaultdict
-from functools import lru_cache
+from functools import cache
 
 import numpy as np
 
@@ -49,7 +49,7 @@ EDGE_CASES = [(n, seed, None) for n in EDGE for seed in (7, 42)]
 EDGE_CASES += [("all_informed", 7, r) for r in RIVALS]
 
 
-@lru_cache(maxsize=None)
+@cache
 def run(name: str, seed: int, rival: str | None = None, **kw) -> tuple[MarketMaker, Book]:
     agent = MarketMaker(**kw)
     return agent, simulate(agent, MARKETS[name], 3000, seed, rival=RIVALS[rival]() if rival else None)

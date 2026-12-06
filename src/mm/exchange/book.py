@@ -11,12 +11,12 @@ from mm.types import Fill, Quote
 class Book:
     """One maker's ledger for a run. Cash and inventory are integers, so accounting is exact."""
 
-    value: np.ndarray                                              # fair value path the run used
-    quotes: list[Quote] = field(default_factory=list)              # what the maker sent, per tick
+    value: np.ndarray  # fair value path the run used
+    quotes: list[Quote] = field(default_factory=list)  # what the maker sent, per tick
     fills: list[Fill] = field(default_factory=list)
-    inventory: list[int] = field(default_factory=list)             # after each tick
-    equity: list[float] = field(default_factory=list)              # marked at fair value
-    tape: list[tuple[int, int]] = field(default_factory=list)      # (buy, sell) aggressor volume, whole market
+    inventory: list[int] = field(default_factory=list)  # after each tick
+    equity: list[float] = field(default_factory=list)  # marked at fair value
+    tape: list[tuple[int, int]] = field(default_factory=list)  # (buy, sell) aggressor volume, whole market
     cash: int = 0
     inv: int = 0
     rival: Book | None = None

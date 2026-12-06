@@ -20,8 +20,8 @@ def test_markout_and_drawdown():
     value = np.full(50, 100.0)
     value[12:] = 104.0
     book = Book(value=value)
-    book.apply_fill(1, 1, 101, 2)   # bought at 101, worth 104 eleven ticks later: +3 per share
-    book.apply_fill(1, -1, 99, 2)   # sold at 99, worth 104: -5 per share
+    book.apply_fill(1, 1, 101, 2)  # bought at 101, worth 104 eleven ticks later: +3 per share
+    book.apply_fill(1, -1, 99, 2)  # sold at 99, worth 104: -5 per share
     book.equity = [0.0, 10.0, 4.0, 7.0]
     book.inventory = [0, 0, 0, 0]
     m = summarise(book, horizon=10)

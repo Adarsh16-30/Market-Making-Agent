@@ -61,9 +61,7 @@ def perturb(market: MarketConfig, seed: int, fields: tuple[str, ...], low: float
     """
     rng = np.random.default_rng(seed + 10**6)
     scaled = {
-        f.name: getattr(market, f.name) * rng.uniform(low, high)
-        for f in dataclasses.fields(market)
-        if f.name in fields
+        f.name: getattr(market, f.name) * rng.uniform(low, high) for f in dataclasses.fields(market) if f.name in fields
     }
     return dataclasses.replace(market, **scaled)
 

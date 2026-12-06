@@ -8,11 +8,11 @@ from mm.types import Quote
 @pytest.mark.parametrize(
     "bad",
     [
-        Quote(10_001, 9_999, 5, 5),     # crossed
-        Quote(9_999, 10_001, -3, -3),   # negative size
-        Quote(0, 10_001, 5, 5),         # non-positive price
-        Quote(9_999.5, 10_001, 5, 5),   # type: ignore[arg-type]  # off-tick price
-        Quote(10_000, 10_000, 5, 5),    # locked
+        Quote(10_001, 9_999, 5, 5),  # crossed
+        Quote(9_999, 10_001, -3, -3),  # negative size
+        Quote(0, 10_001, 5, 5),  # non-positive price
+        Quote(9_999.5, 10_001, 5, 5),  # type: ignore[arg-type]  # off-tick price
+        Quote(10_000, 10_000, 5, 5),  # locked
     ],
 )
 def test_malformed_quote_rests_nothing(bad):

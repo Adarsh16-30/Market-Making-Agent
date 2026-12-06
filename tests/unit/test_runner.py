@@ -39,7 +39,8 @@ def test_build_applies_overrides():
 
 def test_jobs_order_solo_then_matches():
     keys = [(j.regime, j.strategy, j.rival) for j in jobs(TINY)]
-    assert keys == [("calm", "agent", None)] * 2 + [("calm", "baseline", None)] * 2 + [("calm", "agent", "baseline")] * 2
+    solo = [("calm", "agent", None)] * 2 + [("calm", "baseline", None)] * 2
+    assert keys == solo + [("calm", "agent", "baseline")] * 2
     assert [j.seed for j in jobs(TINY)][:2] == [1000, 1001]
 
 

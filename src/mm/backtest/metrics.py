@@ -7,10 +7,10 @@ from mm.exchange.book import Book
 
 @dataclass(frozen=True)
 class RunMetrics:
-    pnl: float          # final equity, ticks, marked at fair value
-    sharpe: float       # mean / std of 100-tick PnL blocks
-    drawdown: float     # worst peak-to-trough fall in equity
-    markout: float      # fair value `horizon` ticks after each fill vs fill price, per share
+    pnl: float  # final equity, ticks, marked at fair value
+    sharpe: float  # mean / std of 100-tick PnL blocks
+    drawdown: float  # worst peak-to-trough fall in equity
+    markout: float  # fair value `horizon` ticks after each fill vs fill price, per share
     volume: int
     max_inv: int
 

@@ -12,7 +12,8 @@ def test_bench_writes_json_and_prints_tables(tmp_path, capsys):
     assert main(argv) == 0
 
     data = json.loads(out.read_text())
-    for key in ("config", "environment", "regimes", "comparisons", "head_to_head", "latency_us", "throughput_ticks_per_s"):
+    keys = ("config", "environment", "regimes", "comparisons", "head_to_head", "latency_us", "throughput_ticks_per_s")
+    for key in keys:
         assert key in data
     assert set(data["regimes"]) == {"calm", "trending", "toxic", "jumpy", "switching"}
     assert set(data["comparisons"]) == {"baseline", "no-inv-skew", "no-skew", "no-guard"}

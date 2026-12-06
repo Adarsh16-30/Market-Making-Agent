@@ -24,17 +24,17 @@ def _whole(x: Any) -> bool:
 
 @dataclass(frozen=True)
 class MarketConfig:
-    start: float = 10_000          # fair value in ticks
-    sigma: float | np.ndarray = 0.5    # per-tick volatility, ticks
-    drift: float | np.ndarray = 0.0    # trend per tick, sign flips at random
+    start: float = 10_000  # fair value in ticks
+    sigma: float | np.ndarray = 0.5  # per-tick volatility, ticks
+    drift: float | np.ndarray = 0.0  # trend per tick, sign flips at random
     jump_rate: float | np.ndarray = 0.0
     jump_size: float | np.ndarray = 0.0
-    noise: float | np.ndarray = 1.0    # Poisson arrival rates per tick
+    noise: float | np.ndarray = 1.0  # Poisson arrival rates per tick
     informed: float | np.ndarray = 0.1
     arb: float | np.ndarray = 1.0
-    buy_prob: float = 0.5          # noise trader side bias
-    horizon: int = 10              # how far ahead informed traders see
-    bg_half: float = 2.0           # half-width of the rest of the market's quote
+    buy_prob: float = 0.5  # noise trader side bias
+    horizon: int = 10  # how far ahead informed traders see
+    bg_half: float = 2.0  # half-width of the rest of the market's quote
     max_lot: int = 5
 
     def validate(self) -> "MarketConfig":
@@ -50,13 +50,13 @@ class MarketConfig:
 
 @dataclass(frozen=True)
 class AgentConfig:
-    gamma: float = 0.01        # risk aversion
-    kappa: float = 0.5         # spread calibration in the A-S half-spread
-    tau: float = 20            # rolling risk horizon, ticks
+    gamma: float = 0.01  # risk aversion
+    kappa: float = 0.5  # spread calibration in the A-S half-spread
+    tau: float = 20  # rolling risk horizon, ticks
     size: int = 5
     max_inv: int = 50
     max_drawdown: float = 5_000
-    alpha: float = 0.02        # EWMA weight
+    alpha: float = 0.02  # EWMA weight
     flow_skew: float = 1.0
     jump_k: float = 4.0
     cooldown: int = 5
